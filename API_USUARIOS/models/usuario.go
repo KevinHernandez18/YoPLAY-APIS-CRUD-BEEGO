@@ -21,6 +21,7 @@ type Usuario struct {
 	IdDocumento       *Documento `orm:"column(id_documento);rel(fk);on_delete(cascade)"`
 	FechaRegistro     time.Time  `orm:"column(fecha_registro);;type(timestamp without time zone);null;auto_now_add"`
 	Terminos          bool       `orm:"column(terminos);default:false"`
+	IdGoogle          string     `orm:"column(id_google);size(255);null;unique"`
 	Activo            bool       `orm:"column(activo);default:true"`
 	FechaCreacion     time.Time  `orm:"column(fecha_creacion);type(timestamp without time zone);null;auto_now_add"`
 	FechaModificacion time.Time  `orm:"column(fecha_modificacion);type(timestamp without time zone);null;auto_now"`
@@ -145,6 +146,26 @@ func UpdateUsuarioById(m *Usuario) (err error) {
 		}
 	}
 	return
+}
+
+
+// funcion para actualizar el id de google de un usuario sin modificar otros campos
+func ActualizarIdGoogle(idUsuario int, idGoogle string) (err error) {
+	o := orm.NewOrm()
+	consulta := o.QueryTable(new(Usuario)).Filter("Id", idUsuario).Filter("Activo", true).Filter("IdGoogle__isnull",true)
+
+	num, err := consulta.Update(orm.Params{
+		"IdGoogle": idGoogle,
+	})
+	if err != nil{
+		fmt.Println("Error al actualizar el IdGoogle:", err)
+		return err
+	}
+	if num == 0{
+		return errors.New("No fue posible vincular la cuenta de Google")
+	}
+	return nil
+
 }
 
 // DeleteUsuario deletes Usuario by Id and returns error if
