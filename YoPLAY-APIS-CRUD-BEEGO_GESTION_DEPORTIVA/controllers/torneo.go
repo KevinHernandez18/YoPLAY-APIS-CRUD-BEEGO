@@ -60,13 +60,27 @@ func (c *TorneoController) Post() {
 	}
 
 	v.Id = int(id)
+	torneoCreado, err := models.GetTorneoById(int(id))
+
+	if err !=nil{
+		c.Ctx.Output.SetStatus(201)
+		c.Data["json"] = map[string]interface{}{
+			"success":true,
+			"status":  201,
+			"message":"Torneo Creado correctamente",
+			"Advertencia":"No se pudieron cargar los datos relacionados",
+			"Data": v,
+		}
+		c.ServeJSON()
+		return
+	}
 
 	c.Ctx.Output.SetStatus(201)
 	c.Data["json"] = map[string]interface{}{
 		"success": true,
 		"status":  201,
 		"message": "Torneo creado correctamente",
-		"Data":    v,
+		"Data":    torneoCreado,
 	}
 
 	c.ServeJSON()
