@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS usuarios.usuario (
     CONSTRAINT fk_usuario_documento
         FOREIGN KEY (id_documento)
         REFERENCES usuarios.documento(id_documento),
-
+    id_google           VARCHAR(255) UNIQUE,
     fecha_registro     DATE DEFAULT NOW(),
     activo             BOOLEAN NOT NULL DEFAULT TRUE,
     fecha_creacion     TIMESTAMP NOT NULL DEFAULT NOW(),

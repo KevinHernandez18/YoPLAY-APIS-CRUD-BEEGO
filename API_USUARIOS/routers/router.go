@@ -26,6 +26,11 @@ func init() {
 			beego.NSInclude(
 				&controllers.UsuarioController{},
 			),
+			beego.NSRouter(
+				"/:id/google",
+				&controllers.UsuarioController{},
+				"put:VincularGoogle",
+			),
 		),
 
 		beego.NSNamespace("/contrasena",

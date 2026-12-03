@@ -3,12 +3,18 @@ package controllers
 import (
 	"YoPLAY-APIS-CRUD-BEEGO/API_USUARIOS/models"
 	"encoding/json"
-	
+	"net/http"
+
 	"strconv"
 	"strings"
 
 	beego "github.com/beego/beego/v2/server/web"
 )
+
+// structura para vinculacion
+type VincularGoogle struct {
+	IdGoogle string `json:"id_google"`
+}
 
 // UsuarioController operations for Usuario
 type UsuarioController struct {
@@ -141,6 +147,7 @@ func (c *UsuarioController) GetAll() {
 // @Success 200 {object} models.Usuario
 // @Failure 403 :id is not int
 // @router /:id [put]
+// @router /:id/google [put]
 func (c *UsuarioController) Put() {
 	idStr := c.Ctx.Input.Param(":id")
 	id, _ := strconv.Atoi(idStr)
@@ -156,6 +163,54 @@ func (c *UsuarioController) Put() {
 			c.Data["json"] = map[string]interface{}{"succes":true, "status": 400, "Messaje":"ERROR EN EL SERVICIO PUT: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
 
 	}
+	c.ServeJSON()
+}
+
+// funcion para vincular el id de google con el usuario
+func (c*UsuarioController) VincularGoogle(){
+	idStr := c.Ctx.Input.Param(":id")
+	id, err := strconv.Atoi(idStr)
+
+	if err != nil || id <= 0 {
+		c.Ctx.Output.SetStatus(http.StatusBadRequest)
+		c.Data["json"] = map[string]interface{}{
+			"succes": false, "status": 400, 
+			"Messaje": "ID identificador del usuario no es valido", "Data": nil,}
+		c.ServeJSON()
+		return
+	}
+
+	var request VincularGoogle
+	err = json.Unmarshal(c.Ctx.Input.RequestBody,&request)
+	if err != nil {
+		c.Ctx.Output.SetStatus(http.StatusBadRequest)
+		c.Data["json"] = map[string]interface{}{
+			"succes": false, "status": 400, 
+			"Messaje": "El cuerpo de la solicitud no es válido", "Data": nil,}
+		c.ServeJSON()
+		return
+	}
+	if request.IdGoogle == "" {
+		c.Ctx.Output.SetStatus(http.StatusBadRequest)
+		c.Data["json"] = map[string]interface{}{
+			"succes": false, "status": 400, 
+			"Messaje": "El campo id_google es obligatorio", "Data": nil,}
+		c.ServeJSON()
+		return
+	}
+	err = models.ActualizarIdGoogle(id, request.IdGoogle)
+	if err != nil {
+		c.Ctx.Output.SetStatus(http.StatusInternalServerError)
+		c.Data["json"] = map[string]interface{}{
+			"succes": false, "status": 500, 
+			"Messaje": "Error al actualizar el ID de Google", "Data": nil,}
+		c.ServeJSON()
+		return
+	}
+	c.Ctx.Output.SetStatus(http.StatusOK)
+	c.Data["json"] = map[string]interface{}{
+		"succes": true, "status": 200, 
+		"Messaje": "ID de Google actualizado correctamente", "Data": nil,}
 	c.ServeJSON()
 }
 

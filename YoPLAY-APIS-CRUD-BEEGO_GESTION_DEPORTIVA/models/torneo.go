@@ -68,9 +68,14 @@ func AddTorneo(m *Torneo) (id int64, err error) {
 // Id doesn't exist
 func GetTorneoById(id int) (v *Torneo, err error) {
 	o := orm.NewOrm()
-	v = &Torneo{Id: id}
-	if err = o.Read(v); err == nil {
-		return v, nil
+	v = &Torneo{}
+	
+	err =o.QueryTable(new(Torneo)).
+	Filter("Id",id).
+	RelatedSel("IdImagen").One(v)
+
+	if err == nil {
+		return v,nil
 	}
 	return nil, err
 }
