@@ -3,6 +3,7 @@ package controllers
 import (
 	"YoPLAY-APIS-CRUD-BEEGO/API_USUARIOS/models"
 	"encoding/json"
+	"fmt"
 	"net/http"
 
 	"strconv"
@@ -42,12 +43,13 @@ func (c *UsuarioController) Post() {
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
 		if _, err := models.AddUsuario(&v); err == nil {
 			c.Ctx.Output.SetStatus(201)
-			c.Data["json"] = map[string]interface{}{"succes": true, "status":201, "Mensaje": "SE CREARON LOS DATOS EXITOSAMENTE", "Data":v} 
+			c.Data["json"] = map[string]interface{}{"succes": true, "status": 201, "Mensaje": "SE CREARON LOS DATOS EXITOSAMENTE", "Data": v}
 		} else {
-			c.Data["json"] = map[string]interface{}{"succes":false, "status":400, "Messaje":"NO ENCONTRO NINGUN PARAMETRO PARA CREAR"}
+			fmt.Println("error al crear usuario:", err)
+			c.Data["json"] = map[string]interface{}{"succes": false, "status": 400, "Messaje": "NO ENCONTRO NINGUN PARAMETRO PARA CREAR"}
 		}
 	} else {
-		c.Data["json"] = map[string]interface{}{"succes":false, "status":400, "Messaje":"ERROR JSON VACIO O PARAMETROS INVALIDOS"}
+		c.Data["json"] = map[string]interface{}{"succes": false, "status": 400, "Messaje": "ERROR JSON VACIO O PARAMETROS INVALIDOS"}
 	}
 	c.ServeJSON()
 }
@@ -64,9 +66,9 @@ func (c *UsuarioController) GetOne() {
 	id, _ := strconv.Atoi(idStr)
 	v, err := models.GetUsuarioById(id)
 	if err != nil {
-		c.Data["json"] = map[string]interface{}{"succes":false, "status":400, "Messaje":"ERROR EN EL SERVICIO: NO SE ENCUENTRAN REGISTROS O DATOS INVALIDOS"}
+		c.Data["json"] = map[string]interface{}{"succes": false, "status": 400, "Messaje": "ERROR EN EL SERVICIO: NO SE ENCUENTRAN REGISTROS O DATOS INVALIDOS"}
 	} else {
-		c.Data["json"] = map[string]interface{}{"succes": true, "status":200, "Messaje":"PETICION EXITOSA", "Data":v}
+		c.Data["json"] = map[string]interface{}{"succes": true, "status": 200, "Messaje": "PETICION EXITOSA", "Data": v}
 	}
 	c.ServeJSON()
 }
@@ -116,7 +118,7 @@ func (c *UsuarioController) GetAll() {
 		for _, cond := range strings.Split(v, ",") {
 			kv := strings.SplitN(cond, ":", 2)
 			if len(kv) != 2 {
-				c.Data["json"] = map[string]interface{}{"succes":false,"status":400, "Messaje":"ERROR EN EL SERVICIO DE GetAll: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
+				c.Data["json"] = map[string]interface{}{"succes": false, "status": 400, "Messaje": "ERROR EN EL SERVICIO DE GetAll: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
 				c.ServeJSON()
 				return
 			}
@@ -129,15 +131,14 @@ func (c *UsuarioController) GetAll() {
 	if err != nil {
 		c.Data["json"] = err.Error()
 	} else {
-		if l== nil{
-			c.Data["json"] = map[string]interface{}{"succes":false,"status":400, "Messaje":"ERROR EN EL SERVICIO DE GetAll: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
-		}else{
-		c.Data["json"] = map[string]interface{}{"succes":true, "status":200, "Messaje":"EXITOSO", "Data": l}
+		if l == nil {
+			c.Data["json"] = map[string]interface{}{"succes": false, "status": 400, "Messaje": "ERROR EN EL SERVICIO DE GetAll: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
+		} else {
+			c.Data["json"] = map[string]interface{}{"succes": true, "status": 200, "Messaje": "EXITOSO", "Data": l}
+		}
 	}
-}
 	c.ServeJSON()
 }
-
 
 // Put ...
 // @Title Put
@@ -155,46 +156,46 @@ func (c *UsuarioController) Put() {
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
 		if err := models.UpdateUsuarioById(&v); err == nil {
 			c.Data["json"] = map[string]interface{}{
-				"succes":true, "status": 200, "Messaje": "SE REALIZO ACTUALIZACION CON EXITO", "Data" :v}
+				"succes": true, "status": 200, "Messaje": "SE REALIZO ACTUALIZACION CON EXITO", "Data": v}
 		} else {
 			c.Data["json"] = err.Error()
 		}
 	} else {
-			c.Data["json"] = map[string]interface{}{"succes":true, "status": 400, "Messaje":"ERROR EN EL SERVICIO PUT: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
+		c.Data["json"] = map[string]interface{}{"succes": true, "status": 400, "Messaje": "ERROR EN EL SERVICIO PUT: LA SOLICITUD CONTIENE UN PARAMETRO INCORRECTO O NO EXISTE NINGUN REGISTRO"}
 
 	}
 	c.ServeJSON()
 }
 
 // funcion para vincular el id de google con el usuario
-func (c*UsuarioController) VincularGoogle(){
+func (c *UsuarioController) VincularGoogle() {
 	idStr := c.Ctx.Input.Param(":id")
 	id, err := strconv.Atoi(idStr)
 
 	if err != nil || id <= 0 {
 		c.Ctx.Output.SetStatus(http.StatusBadRequest)
 		c.Data["json"] = map[string]interface{}{
-			"succes": false, "status": 400, 
-			"Messaje": "ID identificador del usuario no es valido", "Data": nil,}
+			"succes": false, "status": 400,
+			"Messaje": "ID identificador del usuario no es valido", "Data": nil}
 		c.ServeJSON()
 		return
 	}
 
 	var request VincularGoogle
-	err = json.Unmarshal(c.Ctx.Input.RequestBody,&request)
+	err = json.Unmarshal(c.Ctx.Input.RequestBody, &request)
 	if err != nil {
 		c.Ctx.Output.SetStatus(http.StatusBadRequest)
 		c.Data["json"] = map[string]interface{}{
-			"succes": false, "status": 400, 
-			"Messaje": "El cuerpo de la solicitud no es válido", "Data": nil,}
+			"succes": false, "status": 400,
+			"Messaje": "El cuerpo de la solicitud no es válido", "Data": nil}
 		c.ServeJSON()
 		return
 	}
 	if request.IdGoogle == "" {
 		c.Ctx.Output.SetStatus(http.StatusBadRequest)
 		c.Data["json"] = map[string]interface{}{
-			"succes": false, "status": 400, 
-			"Messaje": "El campo id_google es obligatorio", "Data": nil,}
+			"succes": false, "status": 400,
+			"Messaje": "El campo id_google es obligatorio", "Data": nil}
 		c.ServeJSON()
 		return
 	}
@@ -202,15 +203,15 @@ func (c*UsuarioController) VincularGoogle(){
 	if err != nil {
 		c.Ctx.Output.SetStatus(http.StatusInternalServerError)
 		c.Data["json"] = map[string]interface{}{
-			"succes": false, "status": 500, 
-			"Messaje": "Error al actualizar el ID de Google", "Data": nil,}
+			"succes": false, "status": 500,
+			"Messaje": "Error al actualizar el ID de Google", "Data": nil}
 		c.ServeJSON()
 		return
 	}
 	c.Ctx.Output.SetStatus(http.StatusOK)
 	c.Data["json"] = map[string]interface{}{
-		"succes": true, "status": 200, 
-		"Messaje": "ID de Google actualizado correctamente", "Data": nil,}
+		"succes": true, "status": 200,
+		"Messaje": "ID de Google actualizado correctamente", "Data": nil}
 	c.ServeJSON()
 }
 
@@ -225,7 +226,7 @@ func (c *UsuarioController) Delete() {
 	idStr := c.Ctx.Input.Param(":id")
 	id, _ := strconv.Atoi(idStr)
 	if err := models.DeleteUsuario(id); err == nil {
-		c.Data["json"] = map[string]interface{}{"succes": true, "status":200, "Messaje": "SE ELIMINO EL REGISTRO" , "Data":id}
+		c.Data["json"] = map[string]interface{}{"succes": true, "status": 200, "Messaje": "SE ELIMINO EL REGISTRO", "Data": id}
 	} else {
 		c.Data["json"] = err.Error()
 	}
