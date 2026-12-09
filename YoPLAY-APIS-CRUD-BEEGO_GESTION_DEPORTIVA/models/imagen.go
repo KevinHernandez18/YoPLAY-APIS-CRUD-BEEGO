@@ -11,13 +11,12 @@ import (
 )
 
 type Imagen struct {
-	Id                int       `orm:"column(id_imagen);pk:auto"`
-	IdTorneo          *Torneo  	`orm:"column(id_torneo);rel(fk);on_delete(cascade)"`
-	UrlImagen         string    `orm:"column(url_imagen)"`
-	TipoImagen        string    `orm:"column(tipo_imagen)"`
-	Activo            bool      `orm:"column(activo);null"`
-	FechaCreacion     time.Time `orm:"column(fecha_creacion);type(timestamp without time zone);null;auto_now_add"`
-	FechaModificacion time.Time `orm:"column(fecha_modificacion);type(timestamp without time zone);null;auto_now"`
+    Id                int       `orm:"column(id_imagen);pk;auto"`
+    UrlImagen         string    `orm:"column(url_imagen);type(text)"`
+    TipoImagen        string    `orm:"column(tipo_imagen);size(100)"`
+    Activo            bool      `orm:"column(activo);null"`
+    FechaCreacion     time.Time `orm:"column(fecha_creacion);type(timestamp without time zone);null;auto_now_add"`
+    FechaModificacion time.Time `orm:"column(fecha_modificacion);type(timestamp without time zone);null;auto_now"`
 }
 
 func (t *Imagen) TableName() string {
@@ -25,11 +24,10 @@ func (t *Imagen) TableName() string {
 }
 
 func init() {
-	//orm.RegisterModel(new(Imagen))
+	orm.RegisterModel(new(Imagen))
 }
 
-// AddImagen insert a new Imagen into database and returns
-// last inserted Id on success.
+
 func AddImagen(m *Imagen) (id int64, err error) {
 	o := orm.NewOrm()
 	id, err = o.Insert(m)
