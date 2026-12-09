@@ -2,7 +2,6 @@ CREATE SCHEMA IF NOT EXISTS gestion_deportiva;
 
 -- =====================================================
 -- 1. IMAGEN
--- Se crea primero porque TORNEO tendrá la FK id_imagen
 -- =====================================================
 
 CREATE TABLE gestion_deportiva.imagen (
@@ -16,11 +15,13 @@ CREATE TABLE gestion_deportiva.imagen (
 
 
 -- =====================================================
--- 2. EQUIPO
--- Se crea antes que INTEGRANTES y CLASIFICACION
+-- 2. TORNEO
+-- Depende de IMAGEN
 -- =====================================================
+
 CREATE TABLE gestion_deportiva.torneo (
     id_torneo              SERIAL PRIMARY KEY,
+    id_usuario             INTEGER,
     id_tipo_deporte        INTEGER NOT NULL,
     nombre_torneo          VARCHAR(100) NOT NULL,
     fecha_inicio           DATE NOT NULL,
@@ -42,26 +43,33 @@ CREATE TABLE gestion_deportiva.torneo (
         ON DELETE SET NULL
 );
 
+-- Índice para consultar los torneos creados por un usuario
+
+CREATE INDEX idx_torneo_usuario
+ON gestion_deportiva.torneo(id_usuario);
+
+
+-- =====================================================
+-- 3. EQUIPO
+-- Depende de TORNEO
+-- =====================================================
+
 CREATE TABLE gestion_deportiva.equipo (
-    id_equipo          SERIAL PRIMARY KEY,
-    id_torneo          INTEGER NOT NULL,
-    nombre_equipo      VARCHAR(100) NOT NULL,
-    categoria          VARCHAR(100),
-    cantidad_jugadores INTEGER,
-    region             VARCHAR(100) NOT NULL,
-    activo             BOOLEAN DEFAULT TRUE,
-    fecha_creacion     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_modificacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_equipo              SERIAL PRIMARY KEY,
+    id_torneo              INTEGER NOT NULL,
+    nombre_equipo          VARCHAR(100) NOT NULL,
+    categoria              VARCHAR(100),
+    cantidad_jugadores     INTEGER,
+    region                 VARCHAR(100) NOT NULL,
+    activo                 BOOLEAN DEFAULT TRUE,
+    fecha_creacion         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_equipo_torneo
         FOREIGN KEY (id_torneo)
         REFERENCES gestion_deportiva.torneo(id_torneo)
         ON DELETE CASCADE
 );
-
-
-
-
 
 
 -- =====================================================
