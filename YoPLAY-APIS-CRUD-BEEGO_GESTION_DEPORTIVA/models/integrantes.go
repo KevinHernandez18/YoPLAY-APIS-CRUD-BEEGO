@@ -12,9 +12,10 @@ import (
 
 type Integrantes struct {
 	Id                int       `orm:"column(id_integrante);pk:auto"`
-	IdEquipo          *Equipo  	`orm:"column(id_equipo);rel(fk);on_delete;(cascade)"`
+	IdEquipo          *Equipo   `orm:"column(id_equipo);rel(fk);on_delete;(cascade)"`
 	Nombre            string    `orm:"column(nombre)"`
 	Posicion          string    `orm:"column(posicion)"`
+	Numero            string    `orm:"column(numero);size(3)"`
 	Correo            string    `orm:"column(correo)"`
 	Telefono          string    `orm:"column(telefono);null"`
 	Activo            bool      `orm:"column(activo);null"`
@@ -27,7 +28,7 @@ func (t *Integrantes) TableName() string {
 }
 
 func init() {
-	//orm.RegisterModel(new(Integrantes))
+	orm.RegisterModel(new(Integrantes))
 }
 
 // AddIntegrantes insert a new Integrantes into database and returns
@@ -44,7 +45,7 @@ func GetIntegrantesById(id int) (v *Integrantes, err error) {
 	o := orm.NewOrm()
 	v = &Integrantes{Id: id}
 	if err = o.Read(v); err == nil {
-		o.LoadRelated(v,"IdEquipo")
+		o.LoadRelated(v, "IdEquipo")
 		return v, nil
 	}
 	return nil, err

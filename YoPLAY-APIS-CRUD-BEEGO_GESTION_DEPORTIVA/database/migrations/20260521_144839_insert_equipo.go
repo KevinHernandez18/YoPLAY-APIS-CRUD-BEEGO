@@ -19,12 +19,11 @@ func init() {
 
 // Run the migrations
 func (m *InsertEquipo_20260521_144839) Up() {
-m.SQL("INSERT INTO gestion_deportiva.equipo (id_torneo,nombre_equipo,categoria,cantidad_jugadores,region) VALUES ('1','dorados','sub-15','10','casanare')")
+m.SQL("INSERT INTO gestion_deportiva.equipo (id_torneo,id_usuario,nombre_equipo,categoria,cantidad_jugadores,region) VALUES (1,1,'dorados','sub-15','10','casanare')")
 
 }
 
 // Reverse the migrations
 func (m *InsertEquipo_20260521_144839) Down() {
-m.SQL("DELETE FROM gestion_deportiva.equipo WHERE categoria='sub-15'")
-
+    m.SQL("DELETE FROM gestion_deportiva.equipo WHERE id_torneo=1 AND id_usuario=1 AND nombre_equipo='dorados' AND categoria='sub-15'")
 }

@@ -4,6 +4,7 @@ import (
 	"YOPLAY-APIS-CRUD-BEEGO_GESTION_DEPORTIVA/models"
 	"encoding/json"
 	"errors"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -35,14 +36,34 @@ func (c *IntegrantesController) URLMapping() {
 func (c *IntegrantesController) Post() {
 	var v models.Integrantes
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
+		if v.IdEquipo == nil ||
+		v.IdEquipo.Id <= 0 ||
+		strings.TrimSpace(v.Nombre)== "" ||
+		strings.TrimSpace(v.Posicion)== "" ||
+		!regexp.MustCompile(`^[0-9]{1,3}$`).MatchString(v.Numero){
+			c.Ctx.Output.SetStatus(400)
+			c.Data["json"] = map[string]interface{}{
+				"success": false,
+        		"status":  400,
+        		"message": "Los datos del integrante son incorrectos o incompletos",
+			}
+			c.ServeJSON()
+			return
+		}
 		if _, err := models.AddIntegrantes(&v); err == nil {
 			c.Ctx.Output.SetStatus(201)
-			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Peticion existosa", "Data": v}
+			c.Data["json"] = map[string]interface{}{"success": true, "status": 201, "message": "Peticion existosa", "Data": v}
 		} else {
-			c.Data["json"] = map[string]interface{}{"success": true, "status": 400, "message": "Error en el servidor post: la solicitud tiene una llave duplicada en cliente pkey"}
+			logs.Error(err)
+			c.Data["json"] = map[string]interface{}{"success": false, "status": 500, "message": "Error en el servidor post: la solicitud tiene una llave duplicada en cliente pkey"}
 		}
 	} else {
-		c.Data["json"] = err.Error()
+		c.Ctx.Output.SetStatus(400);
+		c.Data["json"] = map[string]interface{}{
+			"success":false,
+			"status":400,
+			"message":"No fue posible leer la solicitud",
+		}
 	}
 	c.ServeJSON()
 }

@@ -35,14 +35,34 @@ func (c *EquipoController) URLMapping() {
 func (c *EquipoController) Post() {
 	var v models.Equipo
 	if err := json.Unmarshal(c.Ctx.Input.RequestBody, &v); err == nil {
+		if v.IdUsuario <= 0 ||
+			v.IdTorneo == nil ||
+			v.IdTorneo.Id <= 0 ||
+			strings.TrimSpace(v.NombreEquipo) == "" ||
+			strings.TrimSpace(v.Region) == "" {
+			c.Ctx.Output.SetStatus(400)
+			c.Data["json"] = map[string]interface{}{
+				"success": false,
+				"status":  400,
+				"message": "Los datos del equipo son incorrectos o incompletos",
+			}
+
+			c.ServeJSON()
+			return
+		}
 		if _, err := models.AddEquipo(&v); err == nil {
 			c.Ctx.Output.SetStatus(201)
-			c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Peticion existosa", "Data": v}
+			c.Data["json"] = map[string]interface{}{"success": true, "status": 201, "message": "Peticion existosa", "Data": v}
 		} else {
-			c.Data["json"] = map[string]interface{}{"success": true, "status": 400, "message": "Error en el servidor post: la solicitud tiene una llave duplicada en cliente pkey"}
+			logs.Error(err)
+			c.Data["json"] = map[string]interface{}{"success": false, "status": 500, "message": "Error en el servidor post: la solicitud tiene una llave duplicada en cliente pkey"}
 		}
 	} else {
-		c.Data["json"] = err.Error()
+		c.Ctx.Output.SetStatus(400)
+		c.Data["json"] = map[string]interface{}{
+			"success": false,
+			"status":  400,
+			"message": "No fue posible leer la solicitud"}
 	}
 	c.ServeJSON()
 }
