@@ -55,15 +55,16 @@ ON gestion_deportiva.torneo(id_usuario);
 -- =====================================================
 
 CREATE TABLE gestion_deportiva.equipo (
-    id_equipo              SERIAL PRIMARY KEY,
-    id_torneo              INTEGER NOT NULL,
-    nombre_equipo          VARCHAR(100) NOT NULL,
-    categoria              VARCHAR(100),
-    cantidad_jugadores     INTEGER,
-    region                 VARCHAR(100) NOT NULL,
-    activo                 BOOLEAN DEFAULT TRUE,
-    fecha_creacion         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    fecha_modificacion     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    id_equipo          SERIAL PRIMARY KEY,
+    id_torneo          INTEGER NOT NULL,
+    id_usuario         INTEGER NOT NULL,
+    nombre_equipo      VARCHAR(100) NOT NULL,
+    categoria          VARCHAR(100),
+    cantidad_jugadores INTEGER,
+    region             VARCHAR(100) NOT NULL,
+    activo             BOOLEAN DEFAULT TRUE,
+    fecha_creacion     TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    fecha_modificacion TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT fk_equipo_torneo
         FOREIGN KEY (id_torneo)
@@ -144,10 +145,11 @@ CREATE TABLE gestion_deportiva.reglamento (
 
 CREATE TABLE gestion_deportiva.integrantes (
     id_integrante          SERIAL PRIMARY KEY,
-    id_equipo              INTEGER,
+    id_equipo              INTEGER NOT NULL,
     nombre                 VARCHAR(100) NOT NULL,
     posicion               VARCHAR(100) NOT NULL,
-    correo                 VARCHAR(100) NOT NULL,
+    numero                 VARCHAR( 3 ) NOT NULL,
+    correo                 VARCHAR(100) ,
     telefono               VARCHAR(20),
     activo                 BOOLEAN DEFAULT TRUE,
     fecha_creacion         TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
