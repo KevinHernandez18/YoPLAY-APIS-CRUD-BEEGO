@@ -19,13 +19,12 @@ func init() {
 
 // Run the migrations
 func (m *InsertIntegrantes_20260521_144904) Up() {
-m.SQL("INSERT INTO gestion_deportiva.integrantes (nombre,posicion,correo,telefono) VALUES ('cristian','delantero','pera000890@gmail.com',3125183803)")
+m.SQL("INSERT INTO gestion_deportiva.integrantes (id_equipo,nombre,posicion,correo,telefono) VALUES (1,'cristian','delantero','pera000890@gmail.com',3125183803)")
 
 
 }
 
 // Reverse the migrations
 func (m *InsertIntegrantes_20260521_144904) Down() {
-m.SQL("DELETE FROM gestion_deportiva.integrantes WHERE correo='pera000890@gmail.com'")
-
+    m.SQL("DELETE FROM gestion_deportiva.integrantes WHERE id_equipo=1 AND nombre='cristian' AND posicion='delantero' AND numero='10'")
 }
