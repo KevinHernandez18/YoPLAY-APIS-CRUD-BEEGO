@@ -186,11 +186,36 @@ func (c *EquipoController) Put() {
 // @router /:id [delete]
 func (c *EquipoController) Delete() {
 	idStr := c.Ctx.Input.Param(":id")
-	id, _ := strconv.Atoi(idStr)
-	if err := models.DeleteEquipo(id); err == nil {
-		c.Data["json"] = map[string]interface{}{"success": true, "status": 200, "message": "Peticion existosa", "Data": id}
-	} else {
-		c.Data["json"] = map[string]interface{}{"success": true, "status": 400, "message": "Error en el servidor delete: no existe el dato que desea eliminar"}
+	id, err := strconv.Atoi(idStr)
+
+	if err != nil || id <= 0 {
+		c.Ctx.Output.SetStatus(400)
+		c.Data["json"] = map[string]interface{}{
+			"success": false,
+			"status":  400,
+			"message": "El identificador del equipo no es válido",
+		}
+		c.ServeJSON()
+		return
 	}
+	if err := models.DeleteEquipo(id); err != nil {
+		c.Ctx.Output.SetStatus(500)
+		c.Data["json"] = map[string]interface{}{
+			"success": false,
+			"status":  500,
+			"message": "No fue posible eliminar el equipo",
+		}
+		c.ServeJSON()
+		return
+	}
+
+	c.Ctx.Output.SetStatus(200)
+	c.Data["json"] = map[string]interface{}{
+		"success": true, 
+		"status": 200, 
+		"message": "Equipo eliminado correctamente", 
+		"Data": id,
+	}
+
 	c.ServeJSON()
 }
