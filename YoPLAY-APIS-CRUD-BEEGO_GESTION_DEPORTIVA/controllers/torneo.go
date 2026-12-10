@@ -45,7 +45,16 @@ func (c *TorneoController) Post() {
 		c.ServeJSON()
 		return
 	}
-
+	if v.IdUsuario == nil || *v.IdUsuario <= 0 {
+    c.Ctx.Output.SetStatus(400)
+    c.Data["json"] = map[string]interface{}{
+        "success": false,
+        "status":  400,
+        "message": "El ID del usuario es obligatorio y debe ser mayor que cero",
+    }
+    c.ServeJSON()
+    return
+}
 	id, err := models.AddTorneo(&v)
 	if err != nil {
 		c.Ctx.Output.SetStatus(500)

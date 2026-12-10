@@ -11,21 +11,22 @@ import (
 )
 
 type Torneo struct {
-	Id                 int         `orm:"column(id_torneo);pk:auto"`
-	IdTipoDeporte      int         `orm:"column(id_tipo_deporte)"`
-	NombreTorneo       string      `orm:"column(nombre_torneo)"`
-	FechaInicio        time.Time   `orm:"column(fecha_inicio);type(date)"`
-	FechaFin           time.Time   `orm:"column(fecha_fin);type(date)"`
-	Ubicacion          string      `orm:"column(ubicacion)"`
-	Objetivo           string      `orm:"column(objetivo)"`
-	IdImagen           int     	   `orm:"column(id_imagen)"`
-	FechaFase          string      `orm:"column(fecha_fase);null"`
-	CantidadEquipo     int         `orm:"column(cantidad_equipo)"`
-	IdTipoDistribucion int         `orm:"column(id_tipo_distribucion)"`
-	IdPremiacion       *Premiacion `orm:"column(id_premiacion);rel(fk);on_delete (cascade)"`
-	Activo             bool        `orm:"column(activo);null"`
-	FechaCreacion     time.Time    `orm:"column(fecha_creacion);type(timestamp without time zone);null;auto_now_add"`
-	FechaModificacion time.Time    `orm:"column(fecha_modificacion);type(timestamp without time zone);null;auto_now"`
+	Id                 int       `orm:"column(id_torneo);pk:auto"`
+	IdTipoDeporte      int       `orm:"column(id_tipo_deporte)"`
+	NombreTorneo       string    `orm:"column(nombre_torneo)"`
+	FechaInicio        time.Time `orm:"column(fecha_inicio);type(date)"`
+	FechaFin           time.Time `orm:"column(fecha_fin);type(date)"`
+	Ubicacion          string    `orm:"column(ubicacion)"`
+	Objetivo           string    `orm:"column(objetivo)"`
+	FechaFase          string    `orm:"column(fecha_fase);null"`
+	CantidadEquipo     int       `orm:"column(cantidad_equipo)"`
+	IdUsuario          *int      `orm:"column(id_usuario);null"`
+	IdImagen           *Imagen   `orm:"column(id_imagen);rel(fk)"`
+	CantidadGrupos     int       `orm:"column(cantidadgrupos)"`
+	IdTipoDistribucion int       `orm:"column(id_tipo_distribucion)"`
+	Activo             bool      `orm:"column(activo);null"`
+	FechaCreacion      time.Time `orm:"column(fecha_creacion);type(timestamp without time zone);null;auto_now_add"`
+	FechaModificacion  time.Time `orm:"column(fecha_modificacion);type(timestamp without time zone);null;auto_now"`
 }
 
 func (t *Torneo) TableName() string {
@@ -47,17 +48,21 @@ func AddTorneo(m *Torneo) (id int64, err error) {
 // GetTorneoById retrieves Torneo by Id. Returns error if
 // Id doesn't exist
 func GetTorneoById(id int) (v *Torneo, err error) {
-	o := orm.NewOrm()
-	v = &Torneo{}
-	
-	err =o.QueryTable(new(Torneo)).
-	Filter("Id",id).
-	RelatedSel("IdImagen").One(v)
+    o := orm.NewOrm()
+    v = &Torneo{}
 
-	if err == nil {
-		return v,nil
-	}
-	return nil, err
+    err = o.QueryTable(new(Torneo)).
+        Filter("Id", id).
+        RelatedSel("IdImagen").
+        One(v)
+
+    if err != nil {
+        fmt.Println("ID solicitado:", id)
+        fmt.Println("Error real al consultar torneo:", err)
+        return nil, err
+    }
+
+    return v, nil
 }
 
 // GetAllTorneo retrieves all Torneo matches certain condition. Returns empty list if
