@@ -152,6 +152,9 @@ func DeleteEquipo(id int) (err error) {
 	if err = o.Read(&v); err == nil {
 		var num int64
 		if num, err = o.Delete(&Equipo{Id: id}); err == nil {
+			if num == 0{
+				return	fmt.Errorf("No se eliminó ningun equipo")
+			}
 			fmt.Println("Number of records deleted in database:", num)
 		}
 	}

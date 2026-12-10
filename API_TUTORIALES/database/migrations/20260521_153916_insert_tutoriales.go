@@ -19,8 +19,7 @@ func init() {
 
 // Run the migrations
 func (m *InsertTutoriales_20260521_153916) Up() {
-	m.SQL("INSERT INTO tutoriales.tutoriales (nombre_tutorial, link_tutorial, fecha_publicacion, descripcion, activo) VALUES ('Crear un torneo',       'https://tuto.io/1', '2024-01-10', 'Guía paso a paso para crear y publicar un torneo en la plataforma.',      TRUE),('Registrar equipos',     'https://tuto.io/2', '2024-02-05', 'Cómo registrar equipos, jugadores y asignar categorías.',                 TRUE), ('Configurar reglamento', 'https://tuto.io/3', '2024-03-12', 'Pasos para adjuntar y personalizar reglamentos por tipo de deporte.',     TRUE), ('Ver historial',         'https://tuto.io/4', '2024-04-18', 'Accede al historial completo de torneos finalizados y sus resultados.',   TRUE), ('Subir imágenes',        'https://tuto.io/5', '2024-05-22', 'Tutorial para cargar imágenes de portada y galería de cada torneo.',      TRUE), ('Gestionar encuentros',  'https://tuto.io/6', '2024-06-01', 'Cómo programar, editar y registrar resultados de encuentros deportivos.', TRUE);") 
-
+	m.SQL("INSERT INTO tutoriales.tutoriales (nombre_tutorial, link_tutorial, fecha_publicacion, descripcion, activo) VALUES ('Crear un torneo',       'https://youtu.be/03MhRRWYlNg', '2024-01-10', 'Guía paso a paso para crear y publicar un torneo en la plataforma.',      TRUE),('Registrar equipos',     'https://youtu.be/u9RiQswDNR4', '2024-02-05', 'Cómo registrar equipos, jugadores y asignar categorías.',                 TRUE), ('Registro de usuario', 'https://youtu.be/E8Q8kkGvHhk', '2024-03-12', 'Pasos para registrar un usuario en la plataforma.',     TRUE),") 
 }
 
 // Reverse the migrations
